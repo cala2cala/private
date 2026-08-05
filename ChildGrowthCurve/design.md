@@ -1,0 +1,1 @@
+stitch生成了设计稿：https://stitch.withgoogle.com/projects/8599078272961526255
