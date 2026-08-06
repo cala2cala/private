@@ -1,0 +1,199 @@
+<view class="page index-page">
+  <!-- 有数据：首页 -->
+  <block wx:if="{{hasRecords}}">
+    <view class="filled-header" style="padding-top: {{statusBarHeight + 12}}px;">
+      <view class="user-anchor">
+        <view class="avatar-ring">
+          <image class="avatar-img" src="{{child.avatar}}" mode="aspectFill" />
+        </view>
+        <view class="user-meta">
+          <text class="user-name">{{child.name}}</text>
+          <text class="user-age">{{ageText}}</text>
+        </view>
+      </view>
+      <view class="notify-btn" bindtap="onToggleEmpty">
+        <image class="notify-icon" src="/assets/icons/bell-filled.svg" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view class="main-canvas">
+      <!-- 最新记录 -->
+      <view class="latest-section">
+        <view class="latest-head">
+          <text class="section-title">最新记录</text>
+          <text class="latest-date">{{latest.date}}</text>
+        </view>
+        <view class="metric-grid">
+          <view class="metric-card">
+            <image class="metric-deco" src="/assets/icons/deco-height.svg" mode="aspectFit" />
+            <text class="metric-label">身高 (CM)</text>
+            <text class="metric-value">{{latest.height}}</text>
+          </view>
+          <view class="metric-card">
+            <image class="metric-deco" src="/assets/icons/deco-weight.svg" mode="aspectFit" />
+            <text class="metric-label">体重 (KG)</text>
+            <text class="metric-value">{{latest.weight}}</text>
+          </view>
+          <view class="metric-card">
+            <image class="metric-deco" src="/assets/icons/deco-head.svg" mode="aspectFit" />
+            <text class="metric-label">头围 (CM)</text>
+            <text class="metric-value">{{latest.head}}</text>
+          </view>
+          <view class="metric-card">
+            <image class="metric-deco" src="/assets/icons/deco-bmi.svg" mode="aspectFit" />
+            <text class="metric-label">BMI</text>
+            <text class="metric-value">{{bmi}}</text>
+          </view>
+        </view>
+        <view class="action-btn dark" bindtap="onAddRecord">
+          <image class="action-plus" src="/assets/icons/plus-small.svg" mode="aspectFit" />
+          <text class="action-text">新增体格记录</text>
+        </view>
+      </view>
+
+      <!-- 生长曲线 -->
+      <view class="chart-card card">
+        <text class="section-title">生长曲线</text>
+        <view class="chart-controls">
+          <view class="seg">
+            <view
+              class="seg-item {{metric === 'height' ? 'on' : ''}}"
+              data-metric="height"
+              bindtap="onMetricTap"
+            >身高</view>
+            <view
+              class="seg-item {{metric === 'weight' ? 'on' : ''}}"
+              data-metric="weight"
+              bindtap="onMetricTap"
+            >体重</view>
+            <view
+              class="seg-item {{metric === 'head' ? 'on' : ''}}"
+              data-metric="head"
+              bindtap="onMetricTap"
+            >头围</view>
+          </view>
+          <view class="std-toggle" bindtap="onStandardTap">
+            <text class="std-text">{{standard}}</text>
+            <image class="std-icon" src="/assets/icons/chevron-down.svg" mode="aspectFit" />
+          </view>
+        </view>
+        <view class="chart-area">
+          <view class="y-labels">
+            <text>95</text>
+            <text>85</text>
+            <text>75</text>
+          </view>
+          <view class="chart-plot">
+            <view class="grid-line" style="top: 30%;"></view>
+            <view class="grid-line" style="top: 60%;"></view>
+            <view class="grid-line" style="top: 90%;"></view>
+            <view class="range-band"></view>
+            <image class="chart-svg" src="/assets/images/chart-line.svg" mode="scaleToFill" />
+            <view class="tooltip">
+              <text>92cm</text>
+              <view class="tooltip-arrow"></view>
+            </view>
+          </view>
+        </view>
+        <view class="x-labels">
+          <text>18月</text>
+          <text>24月</text>
+          <text>30月</text>
+        </view>
+        <view class="legend">
+          <view class="legend-item">
+            <view class="dot dark"></view>
+            <text>小芽儿的数据</text>
+          </view>
+          <view class="legend-item">
+            <view class="dot band"></view>
+            <text>P3 - P97 标准范围</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 发育解析 -->
+      <view class="insight-card card">
+        <view class="insight-glow"></view>
+        <view class="insight-head">
+          <view class="insight-icon-wrap">
+            <image class="insight-icon" src="/assets/icons/brain.svg" mode="aspectFit" />
+          </view>
+          <view class="insight-titles">
+            <text class="section-title">发育状态解析</text>
+            <view class="tag-row">
+              <text
+                wx:for="{{insight.tags}}"
+                wx:key="text"
+                class="tag {{item.type}}"
+              >{{item.text}}</text>
+            </view>
+          </view>
+        </view>
+        <text class="insight-body">{{insight.body}}</text>
+        <view class="tip-box">
+          <view class="tip-title-row">
+            <image class="tip-icon" src="/assets/icons/bulb.svg" mode="aspectFit" />
+            <text class="tip-title">温馨提示</text>
+          </view>
+          <text class="tip-body">{{insight.tip}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 空状态：开启记录 -->
+  <block wx:else>
+    <view class="empty-header" style="padding-top: {{statusBarHeight}}px;">
+      <view class="empty-header-inner">
+        <view class="empty-left">
+          <view class="empty-avatar">
+            <image class="empty-avatar-icon" src="/assets/icons/avatar-placeholder.svg" mode="aspectFit" />
+          </view>
+          <text class="brand-title">Growth Tracker</text>
+        </view>
+        <view class="notify-btn ghost" bindtap="onToggleEmpty">
+          <image class="notify-icon" src="/assets/icons/bell.svg" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+
+    <view class="main-canvas">
+      <view class="hero-card card">
+        <view class="hero-glow"></view>
+        <view class="hero-icon-wrap">
+          <image class="hero-icon" src="/assets/icons/edit-doc.svg" mode="aspectFit" />
+        </view>
+        <text class="hero-title">开始记录孩子的成长吧</text>
+        <text class="hero-desc">记录身高、体重等核心数据，生成专属成长档案，科学把握发育黄金期。</text>
+        <view class="hero-btn" bindtap="onAddRecord">
+          <image class="hero-plus" src="/assets/icons/plus.svg" mode="aspectFit" />
+          <text>添加第一条记录</text>
+        </view>
+      </view>
+
+      <view class="placeholder-card card">
+        <view class="ph-title-row">
+          <image class="ph-icon" src="/assets/icons/chart-line.svg" mode="aspectFit" />
+          <text class="section-title">生长曲线</text>
+        </view>
+        <image class="ph-chart" src="/assets/images/chart-empty.svg" mode="aspectFit" />
+        <text class="ph-hint">暂无数据，添加后即可查看孩子曲线</text>
+      </view>
+
+      <view class="placeholder-card card">
+        <view class="ph-title-row">
+          <image class="ph-icon sparkle" src="/assets/icons/sparkles.svg" mode="aspectFit" />
+          <text class="section-title">智能分析</text>
+          <view class="badge">待开启</view>
+        </view>
+        <view class="ph-center">
+          <view class="ph-circle">
+            <image class="ph-bar" src="/assets/icons/bar-chart.svg" mode="aspectFit" />
+          </view>
+          <text class="ph-hint">智能分析即将开启，待录入数据后为您精准解读</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

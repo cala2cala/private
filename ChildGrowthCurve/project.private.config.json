@@ -1,0 +1,8 @@
+{
+  "description": "本地私有配置",
+  "projectname": "ChildGrowthCurve",
+  "setting": {
+    "compileHotReLoad": true
+  },
+  "libVersion": "3.17.1"
+}

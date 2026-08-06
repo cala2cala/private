@@ -1,0 +1,197 @@
+<view class="page profile-page">
+  <!-- 已登录 -->
+  <block wx:if="{{isLoggedIn}}">
+    <view class="header" style="padding-top: {{statusBarHeight}}px;">
+      <view class="header-inner center-title">
+        <view class="header-avatar">
+          <image
+            class="header-avatar-img"
+            src="{{child.avatar || '/assets/images/avatar-header.jpg'}}"
+            mode="aspectFill"
+          />
+        </view>
+        <text class="brand-title">Growth Tracker</text>
+        <view class="bell-wrap">
+          <image class="bell" src="/assets/icons/bell-header.svg" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+
+    <view class="main">
+      <view class="child-switch card-green">
+        <view class="child-left">
+          <view class="child-avatar-ring">
+            <image
+              class="child-avatar"
+              src="{{child.avatar || '/assets/images/avatar-profile.jpg'}}"
+              mode="aspectFill"
+            />
+          </view>
+          <view class="child-meta">
+            <text class="child-name">{{child.name}}</text>
+            <text class="child-sub">当前查看</text>
+          </view>
+        </view>
+        <view class="switch-btn" bindtap="onToast" data-title="切换孩子">
+          <image class="switch-icon" src="/assets/icons/switch.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view class="add-child" bindtap="onToast" data-title="添加孩子">
+        <image class="add-child-icon" src="/assets/icons/add-child.svg" mode="aspectFit" />
+        <text class="add-child-text">添加孩子</text>
+      </view>
+
+      <view class="detail-card">
+        <view class="detail-head">
+          <text class="detail-title">档案详情</text>
+          <image
+            class="edit-icon"
+            src="/assets/icons/edit.svg"
+            mode="aspectFit"
+            bindtap="onToast"
+            data-title="编辑档案"
+          />
+        </view>
+        <view class="detail-grid">
+          <view class="dg-item">
+            <text class="dg-label">姓名</text>
+            <text class="dg-value">{{child.name}}</text>
+          </view>
+          <view class="dg-item">
+            <text class="dg-label">出生日期</text>
+            <text class="dg-value">{{child.birthday}}</text>
+          </view>
+          <view class="dg-item">
+            <text class="dg-label">出生身高</text>
+            <view class="dg-value-row">
+              <text class="dg-value">{{child.birthHeight}}</text>
+              <text class="dg-unit">cm</text>
+            </view>
+          </view>
+          <view class="dg-item">
+            <text class="dg-label">出生体重</text>
+            <view class="dg-value-row">
+              <text class="dg-value">{{child.birthWeight}}</text>
+              <text class="dg-unit">kg</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="list-card">
+        <view class="list-section-head">数据管理</view>
+        <view class="list-item" bindtap="onToast" data-title="导入记录">
+          <view class="list-left">
+            <image class="list-icon" src="/assets/icons/import.svg" mode="aspectFit" />
+            <text class="list-text">导入记录</text>
+          </view>
+          <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" />
+        </view>
+        <view class="list-item last" bindtap="onToast" data-title="导出PDF报告">
+          <view class="list-left">
+            <image class="list-icon lg" src="/assets/icons/pdf.svg" mode="aspectFit" />
+            <text class="list-text">导出PDF报告</text>
+          </view>
+          <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view class="list-card">
+        <view class="list-section-head">系统设置</view>
+        <view class="list-item" bindtap="onToast" data-title="帮助与支持">
+          <view class="list-left">
+            <image class="list-icon lg" src="/assets/icons/help.svg" mode="aspectFit" />
+            <text class="list-text">帮助与支持</text>
+          </view>
+          <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" />
+        </view>
+        <view class="list-item" bindtap="onToast" data-title="隐私政策">
+          <view class="list-left">
+            <image class="list-icon tall" src="/assets/icons/privacy.svg" mode="aspectFit" />
+            <text class="list-text">隐私政策</text>
+          </view>
+          <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" />
+        </view>
+        <view class="list-item" bindtap="onToast" data-title="主题模式">
+          <view class="list-left">
+            <image class="list-icon lg" src="/assets/icons/theme.svg" mode="aspectFit" />
+            <text class="list-text">主题模式</text>
+          </view>
+          <view class="list-right">
+            <text class="list-value">跟随系统</text>
+            <image class="chevron" src="/assets/icons/chevron-right-sm.svg" mode="aspectFit" />
+          </view>
+        </view>
+        <view class="list-item" bindtap="onToast" data-title="界面语言">
+          <view class="list-left">
+            <image class="list-icon lg" src="/assets/icons/language.svg" mode="aspectFit" />
+            <text class="list-text">界面语言</text>
+          </view>
+          <view class="list-right">
+            <text class="list-value">简体中文</text>
+            <image class="chevron" src="/assets/icons/chevron-right-sm.svg" mode="aspectFit" />
+          </view>
+        </view>
+        <view class="logout-item" bindtap="onLogout">
+          <image class="logout-icon" src="/assets/icons/logout.svg" mode="aspectFit" />
+          <text class="logout-text">退出登录</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 未登录 -->
+  <block wx:else>
+    <view class="header" style="padding-top: {{statusBarHeight}}px;">
+      <view class="header-inner">
+        <text class="page-title">个人中心</text>
+        <view class="bell-wrap">
+          <image class="bell wide" src="/assets/icons/switch-alt.svg" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+
+    <view class="main logout-main">
+      <view class="login-card">
+        <view class="login-avatar">
+          <image class="login-user" src="/assets/icons/user-placeholder.svg" mode="aspectFit" />
+        </view>
+        <text class="login-title">未登录</text>
+        <text class="login-desc">登录后同步宝宝成长数据</text>
+        <view class="login-btn" bindtap="onLogin">立即登录/注册</view>
+      </view>
+
+      <view class="baby-placeholder">
+        <view class="baby-circle">
+          <image class="baby-icon" src="/assets/icons/baby.svg" mode="aspectFit" />
+        </view>
+        <text class="baby-hint">登录后即可添加并管理宝宝档案</text>
+      </view>
+
+      <view class="list-card muted-list">
+        <view class="list-item muted" bindtap="onToast" data-title="帮助与支持">
+          <view class="list-left">
+            <image class="list-icon lg" src="/assets/icons/help-logout.svg" mode="aspectFit" />
+            <text class="list-text">帮助与支持</text>
+          </view>
+          <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" />
+        </view>
+        <view class="list-item muted" bindtap="onToast" data-title="隐私政策">
+          <view class="list-left">
+            <image class="list-icon tall" src="/assets/icons/privacy-logout.svg" mode="aspectFit" />
+            <text class="list-text">隐私政策</text>
+          </view>
+          <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" />
+        </view>
+        <view class="list-item muted last" bindtap="onToast" data-title="界面语言">
+          <view class="list-left">
+            <image class="list-icon lg" src="/assets/icons/language-logout.svg" mode="aspectFit" />
+            <text class="list-text">界面语言</text>
+          </view>
+          <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+  </block>
+</view>
