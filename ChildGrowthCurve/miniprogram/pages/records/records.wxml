@@ -1,7 +1,7 @@
 <view class="page records-page">
   <view class="header" style="padding-top: {{statusBarHeight}}px;">
     <view class="header-inner">
-      <view class="header-left">
+      <view class="header-left" bindtap="onSelectChild">
         <view class="header-avatar">
           <image
             class="header-avatar-img"
@@ -9,7 +9,10 @@
             mode="aspectFill"
           />
         </view>
-        <text class="brand-title">Growth Tracker</text>
+        <view class="header-info">
+          <text class="child-name">{{child.name || '选择孩子'}}</text>
+          <text class="child-sub">{{child.gender === 'male' ? '男宝' : child.gender === 'female' ? '女宝' : ''}}</text>
+        </view>
       </view>
       <view class="bell-wrap">
         <image class="bell" src="/assets/icons/bell-alt.svg" mode="aspectFit" />
@@ -29,7 +32,7 @@
 
     <view class="timeline" wx:if="{{records.length}}">
       <view class="timeline-line"></view>
-      <view class="record-item" wx:for="{{records}}" wx:key="id">
+      <view class="record-item" wx:for="{{records}}" wx:key="id" data-id="{{item.id}}" bindtap="onTapRecord">
         <view class="dot-wrap">
           <image class="check" src="/assets/icons/check.svg" mode="aspectFit" />
         </view>

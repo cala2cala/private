@@ -1,0 +1,13 @@
+.page { padding: 24rpx; min-height: 100vh; background: #F8FAF8; }
+.placeholder { padding: 16rpx 8rpx; color: #424844; }
+.title { font-size: 40rpx; font-weight: 600; color: #2A4336; margin-bottom: 12rpx; }
+.subtitle { font-size: 26rpx; color: #6b7b72; margin-bottom: 32rpx; }
+.form { background: #fff; border-radius: 24rpx; padding: 24rpx; box-shadow: 0 4rpx 16rpx rgba(74, 100, 86, 0.06); }
+.row { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #EEF3EF; }
+.row:last-child { border-bottom: none; }
+.label { width: 180rpx; font-size: 28rpx; color: #424844; flex-shrink: 0; }
+.input, .picker, .textarea { flex: 1; font-size: 28rpx; color: #2A4336; }
+.textarea { min-height: 120rpx; }
+.actions { margin-top: 48rpx; display: flex; gap: 24rpx; }
+.primary { flex: 1; background: #2A4336; color: #fff; border-radius: 999rpx; font-size: 30rpx; font-weight: 600; }
+.ghost { flex: 1; background: #fff; color: #424844; border: 1rpx solid #D7DFD9; border-radius: 999rpx; font-size: 30rpx; }

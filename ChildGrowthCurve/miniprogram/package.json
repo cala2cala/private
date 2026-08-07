@@ -1,0 +1,8 @@
+{
+  "name": "child-growth-curve",
+  "version": "1.0.0",
+  "description": "儿童生长曲线小程序",
+  "dependencies": {
+    "echarts": "^5.5.0"
+  }
+}

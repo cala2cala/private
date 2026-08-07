@@ -1,156 +1,158 @@
-const KEY = 'cgc_store_v1'
+var localRaw = require('../repositories/local/index');
+var dateUtil = require('./date');
+var RecordService = require('../services/record');
 
-const defaultState = {
-  isLoggedIn: true,
-  currentChildId: 'child_1',
-  children: [
-    {
-      id: 'child_1',
-      name: '小芽儿',
-      birthday: '2021-08-15',
-      birthHeight: 50,
-      birthWeight: 3.2,
-      gender: 'female',
-      avatar: '/assets/images/avatar-child.jpg'
-    }
-  ],
-  records: [
-    {
-      id: 'r1',
-      childId: 'child_1',
-      date: '2023-10-20',
-      ageMonths: 27,
-      height: 92.0,
-      weight: 13.5,
-      head: 48.0
-    },
-    {
-      id: 'r2',
-      childId: 'child_1',
-      date: '2023-09-15',
-      ageMonths: 26,
-      height: 91.8,
-      weight: 12.9,
-      head: 48.8
-    },
-    {
-      id: 'r3',
-      childId: 'child_1',
-      date: '2023-08-10',
-      ageMonths: 25,
-      height: 90.5,
-      weight: 12.5,
-      head: 48.5
-    }
-  ],
-  standard: 'WHO'
+function _getApp() {
+  return typeof getApp === 'function' ? getApp() : null;
 }
 
 function init() {
   try {
-    const raw = wx.getStorageSync(KEY)
-    if (!raw) {
-      wx.setStorageSync(KEY, defaultState)
+    var app = _getApp();
+    if (!app || !app.$repos) {
+      localRaw.getUser();
     }
-  } catch (e) {
-    wx.setStorageSync(KEY, defaultState)
-  }
+  } catch (e) {}
 }
 
 function getState() {
-  try {
-    return wx.getStorageSync(KEY) || defaultState
-  } catch (e) {
-    return defaultState
-  }
+  var userId = localRaw.getCurrentUserId();
+  var user = localRaw.getUser();
+  var settings = localRaw.getSettings(userId);
+  var children = localRaw.listChildren(userId);
+  var records = [];
+  children.forEach(function (c) {
+    records = records.concat(localRaw.listRecordsByChild(c.id));
+  });
+  return {
+    isLoggedIn: !!(user && user.id !== localRaw.LOCAL_USER_ID) || true,
+    currentChildId: settings ? settings.currentChildId : null,
+    children: children,
+    records: records,
+    standard: settings ? settings.standard : 'WHO'
+  };
 }
 
 function setState(next) {
-  wx.setStorageSync(KEY, next)
-  return next
+  console.warn('[store.setState] 已废弃，改用 repositories/* 或 services/*');
+  return next;
 }
 
 function update(patch) {
-  const state = { ...getState(), ...patch }
-  return setState(state)
+  if (!patch) return getState();
+  if (patch.standard) {
+    var userId = localRaw.getCurrentUserId();
+    localRaw.upsertSettings(userId, { standard: patch.standard });
+  }
+  if (patch.isLoggedIn !== undefined) {
+    localRaw.updateUser({ isLoggedIn: !!patch.isLoggedIn });
+  }
+  return getState();
 }
 
 function getCurrentChild() {
-  const state = getState()
-  return state.children.find((c) => c.id === state.currentChildId) || null
+  var app = _getApp();
+  if (app && app.$child) return app.$child.getCurrent();
+  var userId = localRaw.getCurrentUserId();
+  var settings = localRaw.getSettings(userId);
+  if (settings && settings.currentChildId) {
+    var c = localRaw.getChild(settings.currentChildId);
+    if (c) return c;
+  }
+  var list = localRaw.listChildren(userId);
+  return list[0] || null;
 }
 
 function getRecords() {
-  const state = getState()
-  return (state.records || [])
-    .filter((r) => r.childId === state.currentChildId)
-    .sort((a, b) => (a.date < b.date ? 1 : -1))
+  var app = _getApp();
+  if (app && app.$record) {
+    var cur = getCurrentChild();
+    if (!cur) return [];
+    return app.$record.list(cur.id);
+  }
+  var cur = getCurrentChild();
+  if (!cur) return [];
+  return localRaw.listRecordsByChild(cur.id);
 }
 
 function getLatestRecord() {
-  const list = getRecords()
-  return list[0] || null
+  var list = getRecords();
+  return list[0] || null;
 }
 
-function calcAgeMonths(birthday, atDate) {
-  if (!birthday) return 0
-  const birth = new Date(birthday.replace(/-/g, '/'))
-  const ref = atDate
-    ? new Date(String(atDate).replace(/-/g, '/'))
-    : new Date()
-  let months =
-    (ref.getFullYear() - birth.getFullYear()) * 12 +
-    (ref.getMonth() - birth.getMonth())
-  if (ref.getDate() < birth.getDate()) months -= 1
-  return months < 0 ? 0 : months
-}
-
-function formatAgeMonths(months) {
-  const years = Math.floor(months / 12)
-  const rem = months % 12
-  if (years <= 0) return `${months}个月`
-  if (rem === 0) return `${years}岁`
-  return `${years}岁${rem}个月`
-}
-
-function calcAgeText(birthday) {
-  return formatAgeMonths(calcAgeMonths(birthday))
-}
-
-function calcAgeTextAt(birthday, atDate) {
-  return formatAgeMonths(calcAgeMonths(birthday, atDate))
-}
-
-function calcBmi(height, weight) {
-  if (!height || !weight) return null
-  const m = height / 100
-  return Math.round((weight / (m * m)) * 10) / 10
-}
+var calcAgeMonths = dateUtil.calcAgeMonths;
+var formatAgeMonths = dateUtil.formatAgeMonths;
+var calcAgeText = dateUtil.calcAgeText;
+var calcAgeTextAt = dateUtil.calcAgeTextAt;
+var calcBmi = RecordService.prototype.calcBmi;
 
 function setLoggedIn(isLoggedIn) {
-  return update({ isLoggedIn: !!isLoggedIn })
+  localRaw.updateUser({ isLoggedIn: !!isLoggedIn });
+  return getState();
 }
 
 function clearRecordsForDemo() {
-  const state = getState()
-  return setState({ ...state, records: [] })
+  var userId = localRaw.getCurrentUserId();
+  var children = localRaw.listChildren(userId);
+  children.forEach(function (c) {
+    var recs = localRaw.listRecordsByChild(c.id);
+    recs.forEach(function (r) {
+      localRaw.softDeleteRecord(r.id);
+    });
+  });
+  return getState();
 }
 
 function restoreDemoData() {
-  return setState({ ...defaultState })
+  var userId = localRaw.LOCAL_USER_ID;
+  var user = localRaw.getUser();
+  var existing = localRaw.listChildren(userId);
+  if (!existing.length) {
+    var child = localRaw.createChild(userId, {
+      name: '小芽儿',
+      birthday: '2021-08-15',
+      birthHeight: 50,
+      birthWeight: 3.2,
+      birthHead: 34,
+      gender: 'female',
+      avatar: '/assets/images/avatar-child.jpg',
+      note: ''
+    });
+    localRaw.upsertSettings(userId, { currentChildId: child.id });
+    var records = [
+      { childId: child.id, date: '2023-10-20', height: 92.0, weight: 13.5, head: 48.0, source: 'manual' },
+      { childId: child.id, date: '2023-09-15', height: 91.8, weight: 12.9, head: 48.8, source: 'manual' },
+      { childId: child.id, date: '2023-08-10', height: 90.5, weight: 12.5, head: 48.5, source: 'manual' }
+    ];
+    localRaw.bulkCreateRecords(userId, records);
+  } else {
+    localRaw.listChildren(userId).forEach(function (c) {
+      var cmap = localRaw.getAllChildrenMap();
+      if (cmap[c.id]) { cmap[c.id].deletedAt = null; localRaw.replaceAllChildrenMap(cmap); }
+    });
+    var rmap = localRaw.getAllRecordsMap();
+    Object.keys(rmap).forEach(function (rid) {
+      rmap[rid].deletedAt = null;
+    });
+    localRaw.replaceAllRecordsMap(rmap);
+  }
+  return getState();
 }
 
 module.exports = {
-  init,
-  getState,
-  update,
-  getCurrentChild,
-  getRecords,
-  getLatestRecord,
-  calcAgeText,
-  calcAgeTextAt,
-  calcBmi,
-  setLoggedIn,
-  clearRecordsForDemo,
-  restoreDemoData
-}
+  init: init,
+  getState: getState,
+  setState: setState,
+  update: update,
+  getCurrentChild: getCurrentChild,
+  getRecords: getRecords,
+  getLatestRecord: getLatestRecord,
+  calcAgeMonths: calcAgeMonths,
+  formatAgeMonths: formatAgeMonths,
+  calcAgeText: calcAgeText,
+  calcAgeTextAt: calcAgeTextAt,
+  calcBmi: calcBmi,
+  setLoggedIn: setLoggedIn,
+  clearRecordsForDemo: clearRecordsForDemo,
+  restoreDemoData: restoreDemoData
+};

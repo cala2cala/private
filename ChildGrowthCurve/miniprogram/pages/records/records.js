@@ -1,4 +1,5 @@
-const store = require('../../utils/store')
+const app = getApp();
+const store = require('../../utils/store');
 
 Page({
   data: {
@@ -8,25 +9,44 @@ Page({
   },
 
   onLoad() {
-    const sys = wx.getSystemInfoSync()
-    this.setData({ statusBarHeight: sys.statusBarHeight || 20 })
+    const sys = wx.getSystemInfoSync();
+    this.setData({ statusBarHeight: sys.statusBarHeight || 20 });
   },
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 1 })
+      this.getTabBar().setData({ selected: 1 });
     }
-    this.refresh()
+    this.refresh();
   },
 
   refresh() {
-    this.setData({
-      child: store.getCurrentChild(),
-      records: store.getRecords()
-    })
+    var child, records;
+    if (app && app.$child && app.$record) {
+      child = app.$child.getCurrent();
+      records = child ? app.$record.list(child.id) : [];
+    } else {
+      child = store.getCurrentChild();
+      records = store.getRecords();
+    }
+    this.setData({ child: child, records: records });
   },
 
   onAddRecord() {
-    wx.showToast({ title: '添加记录（演示）', icon: 'none' })
+    if (!this.data.child) {
+      wx.showToast({ title: '请先创建孩子档案', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/record-edit/record-edit' });
+  },
+
+  onSelectChild() {
+    wx.navigateTo({ url: '/pages/child-switch/child-switch' });
+  },
+
+  onTapRecord(e) {
+    var id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: '/pages/record-edit/record-edit?id=' + id });
   }
-})
+});

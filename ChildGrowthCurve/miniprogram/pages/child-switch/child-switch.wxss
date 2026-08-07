@@ -1,0 +1,169 @@
+.page {
+  min-height: 100vh;
+  background-color: #F8FAF8;
+}
+
+/* ===== Header ===== */
+.header {
+  background-color: #FFFFFF;
+  border-bottom: 1rpx solid #EBEFEC;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 24rpx;
+}
+
+.back-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-icon {
+  width: 36rpx;
+  height: 36rpx;
+  transform: rotate(90deg);
+}
+
+.header-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #191C1B;
+}
+
+.header-right {
+  width: 60rpx;
+}
+
+/* ===== Main ===== */
+.main {
+  padding: 24rpx 20rpx;
+}
+
+/* ===== Child Item ===== */
+.child-item {
+  display: flex;
+  align-items: center;
+  background-color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 20rpx 20rpx;
+  margin-bottom: 12rpx;
+  gap: 16rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.2s;
+}
+
+.child-item.active {
+  border-color: #4B6456;
+  background-color: #EBF2EC;
+}
+
+.child-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #E1E7E3;
+  flex-shrink: 0;
+}
+
+.child-avatar-img {
+  width: 100%;
+  height: 100%;
+}
+
+.child-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.child-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.child-row.sub {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #A0A8A2;
+}
+
+.child-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #191C1B;
+}
+
+.gender-tag {
+  font-size: 18rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 12rpx;
+}
+
+.gender-tag.male {
+  background-color: #DCEAF9;
+  color: #3B7EC5;
+}
+
+.gender-tag.female {
+  background-color: #FDE2E2;
+  color: #C56363;
+}
+
+.child-check {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background-color: #4B6456;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.check-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.child-edit {
+  flex-shrink: 0;
+  padding: 8rpx 16rpx;
+}
+
+.edit-text {
+  font-size: 22rpx;
+  color: #4B6456;
+  font-weight: 500;
+}
+
+/* ===== Add Child ===== */
+.add-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  background-color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  border: 1rpx dashed #C4D5CA;
+  margin-top: 12rpx;
+}
+
+.add-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.add-text {
+  font-size: 26rpx;
+  color: #4B6456;
+  font-weight: 500;
+}

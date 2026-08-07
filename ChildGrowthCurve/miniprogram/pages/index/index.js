@@ -1,4 +1,4 @@
-const store = require('../../utils/store')
+const app = getApp();
 
 Page({
   data: {
@@ -12,112 +12,152 @@ Page({
     standardKey: 'WHO',
     recordAgeText: '',
     metrics: [],
-    insight: {
-      tags: [
-        { text: '身高均值上', type: 'primary' },
-        { text: '体重正常', type: 'muted' }
-      ],
-      body:
-        '小芽儿近期的身高增长趋势非常好，处于同龄宝宝的前25%水平。体重增长平稳，整体BMI属于健康范围。',
-      tip: '秋冬季节交替，注意补充维生素D，每天保持1小时以上的户外活动，有助于骨骼更好发育。'
-    }
+    insight: null
   },
 
-  onShow() {
+  /* ---- 缓存引用 ---- */
+  _child: null,
+  _activeMetric: 'height',
+  _activeStandard: 'WHO',
+
+  onLoad: function () {
+    var sys = wx.getSystemInfoSync();
+    this.setData({ statusBarHeight: sys.statusBarHeight || 20 });
+  },
+
+  onShow: function () {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 0 })
+      this.getTabBar().setData({ selected: 0 });
     }
-    this.refresh()
+    this.refresh();
   },
 
-  onLoad() {
-    const sys = wx.getSystemInfoSync()
-    this.setData({ statusBarHeight: sys.statusBarHeight || 20 })
+  /* ========== 数据加载 ========== */
+
+  refresh: function () {
+    var self = this;
+    if (!app || !app.$child || !app.$record) {
+      self._legacyRefresh();
+      return;
+    }
+
+    var child = app.$child.getCurrent();
+    if (!child) {
+      self._child = null;
+      self.setData({ hasRecords: false, child: null });
+      return;
+    }
+
+    var latest = child ? app.$record.getLatest(child.id) : null;
+    var settings = app.$repos ? app.$repos.settings.get() : {};
+    var standardKey = (settings && settings.standard) || 'WHO';
+
+    var ageText = app.$child.getAgeText(child);
+    var recordAgeText = latest && child ? app.$record.calcAgeTextAt(child, latest.date) : '';
+    var summary = app.$record.calcSummary(child, latest, standardKey);
+
+    self._child = child;
+    self._activeMetric = self.data.metric || 'height';
+    self._activeStandard = standardKey;
+
+    self.setData({
+      hasRecords: !!latest,
+      child: child,
+      ageText: ageText,
+      latest: latest,
+      bmi: summary.bmi,
+      recordAgeText: recordAgeText,
+      metrics: summary.metrics,
+      insight: summary.insight,
+      standardKey: standardKey
+    });
   },
 
-  refresh() {
-    const child = store.getCurrentChild()
-    const latest = store.getLatestRecord()
-    const state = store.getState()
-    const bmi = latest ? store.calcBmi(latest.height, latest.weight) : null
+  _legacyRefresh: function () {
+    var store = require('../../utils/store');
+    var child = store.getCurrentChild();
+    var latest = store.getLatestRecord();
+    var state = store.getState();
+    var standardKey = state.standard === 'CN' ? 'CN' : 'WHO';
+    var bmi = latest ? store.calcBmi(latest.height, latest.weight) : null;
+    var ageText = child ? store.calcAgeText(child.birthday) : '';
+    var recordAgeText = latest && child ? store.calcAgeTextAt(child.birthday, latest.date) : '';
+    var metrics = this._buildMetrics(latest, bmi);
+
+    this._child = child;
+
     this.setData({
       hasRecords: !!latest,
-      child,
-      ageText: child ? store.calcAgeText(child.birthday) : '',
-      latest,
-      bmi,
-      recordAgeText:
-        latest && child ? store.calcAgeTextAt(child.birthday, latest.date) : '',
-      metrics: this.buildMetrics(latest, bmi),
-      standardKey: state.standard === 'CN' ? 'CN' : 'WHO'
-    })
+      child: child,
+      ageText: ageText,
+      latest: latest,
+      bmi: bmi,
+      recordAgeText: recordAgeText,
+      metrics: metrics,
+      standardKey: standardKey,
+      insight: { tags: [], body: '使用新版服务后可查看智能解读', tip: '请使用 app.$child 和 app.$record 初始化' }
+    });
   },
 
-  buildMetrics(latest, bmi) {
-    if (!latest) return []
-    const fmt = (n) => (Number(n) % 1 === 0 ? String(n) : Number(n).toFixed(1))
+  _buildMetrics: function (latest, bmi) {
+    if (!latest) return [];
+    var fmt = function (n) { return (Number(n) % 1 === 0 ? String(n) : Number(n).toFixed(1)); };
     return [
-      {
-        key: 'height',
-        label: '身高',
-        value: fmt(latest.height),
-        unit: 'CM',
-        badge: 'P75',
-        badgeType: 'percentile',
-        icon: '/assets/icons/metric-height.svg'
-      },
-      {
-        key: 'weight',
-        label: '体重',
-        value: fmt(latest.weight),
-        unit: 'KG',
-        badge: 'P50',
-        badgeType: 'percentile',
-        icon: '/assets/icons/metric-weight.svg'
-      },
-      {
-        key: 'head',
-        label: '头围',
-        value: fmt(latest.head),
-        unit: 'CM',
-        badge: 'P60',
-        badgeType: 'percentile',
-        icon: '/assets/icons/metric-head.svg'
-      },
-      {
-        key: 'bmi',
-        label: 'BMI',
-        value: bmi != null ? fmt(bmi) : '--',
-        unit: '指数',
-        badge: '正常',
-        badgeType: 'status',
-        icon: '/assets/icons/metric-bmi.svg'
-      }
-    ]
+      { key: 'height', label: '身高', value: fmt(latest.height), unit: 'CM', badge: '--', badgeType: 'percentile', icon: '/assets/icons/metric-height.svg' },
+      { key: 'weight', label: '体重', value: fmt(latest.weight), unit: 'KG', badge: '--', badgeType: 'percentile', icon: '/assets/icons/metric-weight.svg' },
+      { key: 'head', label: '头围', value: fmt(latest.head), unit: 'CM', badge: '--', badgeType: 'percentile', icon: '/assets/icons/metric-head.svg' },
+      { key: 'bmi', label: 'BMI', value: bmi != null ? fmt(bmi) : '--', unit: '指数', badge: '--', badgeType: 'status', icon: '/assets/icons/metric-bmi.svg' }
+    ];
   },
 
-  onMetricTap(e) {
-    this.setData({ metric: e.currentTarget.dataset.metric })
+  /* ========== 交互：切换指标 / 标准 ========== */
+
+  onMetricTap: function (e) {
+    var metric = e.currentTarget.dataset.metric;
+    if (!metric || metric === 'bmi' || metric === this._activeMetric) return;
+
+    this._activeMetric = metric;
+    this.setData({ metric: metric });
   },
 
-  onStandardTap(e) {
-    const next = e.currentTarget.dataset.standard
-    if (!next || next === this.data.standardKey) return
-    store.update({ standard: next })
-    this.setData({ standardKey: next })
-  },
+  onStandardTap: function (e) {
+    var next = e.currentTarget.dataset.standard;
+    if (!next || next === this._activeStandard) return;
 
-  onAddRecord() {
-    wx.switchTab({ url: '/pages/records/records' })
-  },
+    this._activeStandard = next;
+    this.setData({ standardKey: next });
 
-  onToggleEmpty() {
-    const latest = store.getLatestRecord()
-    if (latest) {
-      store.clearRecordsForDemo()
-    } else {
-      store.restoreDemoData()
+    if (app && app.$repos) {
+      app.$repos.settings.upsert(null, { standard: next });
     }
-    this.refresh()
+
+    this.refresh();
+  },
+
+  onSelectChild: function () {
+    wx.navigateTo({ url: '/pages/child-switch/child-switch' });
+  },
+
+  onAddRecord: function () {
+    wx.switchTab({ url: '/pages/records/records' });
+  },
+
+  onToggleEmpty: function () {
+    var latest;
+    if (app && app.$record) {
+      var child = app.$child.getCurrent();
+      latest = child ? app.$record.getLatest(child.id) : null;
+    } else {
+      var store = require('../../utils/store');
+      latest = store.getLatestRecord();
+    }
+    if (latest) {
+      var store = require('../../utils/store');
+      store.clearRecordsForDemo();
+    } else {
+      var store2 = require('../../utils/store');
+      store2.restoreDemoData();
+    }
+    this.refresh();
   }
-})
+});

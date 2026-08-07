@@ -1,0 +1,51 @@
+<view class="page">
+  <view class="header" style="padding-top: {{statusBarHeight}}px;">
+    <view class="header-inner">
+      <view class="back-btn" bindtap="onBack">
+        <image class="back-icon" src="/assets/icons/chevron-down.svg" mode="aspectFit" />
+      </view>
+      <text class="header-title">切换孩子</text>
+      <view class="header-right"></view>
+    </view>
+  </view>
+
+  <view class="main">
+    <view
+      class="child-item {{currentChildId === item.id ? 'active' : ''}}"
+      wx:for="{{children}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onSelectChild"
+    >
+      <view class="child-avatar">
+        <image
+          class="child-avatar-img"
+          src="{{item.avatar || '/assets/icons/avatar-placeholder.svg'}}"
+          mode="aspectFill"
+        />
+      </view>
+      <view class="child-info">
+        <view class="child-row">
+          <text class="child-name">{{item.name}}</text>
+          <view class="gender-tag {{item.gender}}">
+            <text>{{item.gender === 'male' ? '男宝' : item.gender === 'female' ? '女宝' : ''}}</text>
+          </view>
+        </view>
+        <view class="child-row sub">
+          <text wx:if="{{item.birthday}}">出生 {{item.birthday}}</text>
+        </view>
+      </view>
+      <view class="child-check" wx:if="{{currentChildId === item.id}}">
+        <image class="check-icon" src="/assets/icons/check.svg" mode="aspectFit" />
+      </view>
+      <view class="child-edit" data-id="{{item.id}}" catchtap="onEditChild">
+        <text class="edit-text">编辑</text>
+      </view>
+    </view>
+
+    <view class="add-child" bindtap="onAddChild">
+      <image class="add-icon" src="/assets/icons/add-child.svg" mode="aspectFit" />
+      <text class="add-text">添加孩子</text>
+    </view>
+  </view>
+</view>

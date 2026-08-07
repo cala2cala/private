@@ -1,0 +1,34 @@
+<view class="page">
+  <view class="placeholder">
+    <view class="title">添加/编辑记录</view>
+    <view class="subtitle">本页 UI 结构已接入数据层，按 Figma 设计稿完成样式后即可直接使用。</view>
+    <view class="form">
+      <view class="row">
+        <text class="label">日期：</text>
+        <picker mode="date" value="{{form.date}}" bindchange="onDateChange">
+          <view class="picker">{{form.date || '请选择日期'}}</view>
+        </picker>
+      </view>
+      <view class="row">
+        <text class="label">身高(cm)：</text>
+        <input class="input" type="digit" placeholder="如 92.5" value="{{form.height}}" data-field="height" bindinput="onFieldInput"/>
+      </view>
+      <view class="row">
+        <text class="label">体重(kg)：</text>
+        <input class="input" type="digit" placeholder="如 13.5" value="{{form.weight}}" data-field="weight" bindinput="onFieldInput"/>
+      </view>
+      <view class="row">
+        <text class="label">头围(cm)：</text>
+        <input class="input" type="digit" placeholder="如 48.8" value="{{form.head}}" data-field="head" bindinput="onFieldInput"/>
+      </view>
+      <view class="row">
+        <text class="label">备注：</text>
+        <textarea class="textarea" placeholder="可选，如：感冒后复测" value="{{form.note}}" data-field="note" bindinput="onFieldInput"/>
+      </view>
+    </view>
+    <view class="actions">
+      <button class="primary" bindtap="onSave">保存</button>
+      <button class="ghost" bindtap="onBack">取消</button>
+    </view>
+  </view>
+</view>

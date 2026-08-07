@@ -34,11 +34,22 @@
   height: 100%;
 }
 
-.brand-title {
-  font-size: 38rpx;
+.header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.child-name {
+  font-size: 30rpx;
   font-weight: 600;
-  color: #4b6456;
-  line-height: 54rpx;
+  color: #191C1B;
+  line-height: 1.3;
+}
+
+.child-sub {
+  font-size: 20rpx;
+  color: #A0A8A2;
 }
 
 .bell-wrap {

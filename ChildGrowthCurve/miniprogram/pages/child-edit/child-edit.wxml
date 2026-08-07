@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="placeholder">
+    <view class="title">{{ isEdit ? '编辑孩子档案' : '新建孩子档案' }}</view>
+    <view class="subtitle">档案已按照技术方案兼容二期云端存储的结构存储。</view>
+    <view class="form">
+      <view class="row">
+        <text class="label">昵称：</text>
+        <input class="input" placeholder="如：小芽儿" value="{{form.name}}" data-field="name" bindinput="onFieldInput"/>
+      </view>
+      <view class="row">
+        <text class="label">性别：</text>
+        <view class="seg">
+          <view class="seg-item {{form.gender === 'male' ? 'active' : ''}}" data-gender="male" bindtap="onSelectGender">男宝宝</view>
+          <view class="seg-item {{form.gender === 'female' ? 'active' : ''}}" data-gender="female" bindtap="onSelectGender">女宝宝</view>
+        </view>
+      </view>
+      <view class="row">
+        <text class="label">出生日期：</text>
+        <picker mode="date" value="{{form.birthday}}" bindchange="onBirthdayChange">
+          <view class="picker">{{form.birthday || '请选择'}}</view>
+        </picker>
+      </view>
+      <view class="row">
+        <text class="label">出生身高(cm)：</text>
+        <input class="input" type="digit" placeholder="如 50.0" value="{{form.birthHeight}}" data-field="birthHeight" bindinput="onFieldInput"/>
+      </view>
+      <view class="row">
+        <text class="label">出生体重(kg)：</text>
+        <input class="input" type="digit" placeholder="如 3.20" value="{{form.birthWeight}}" data-field="birthWeight" bindinput="onFieldInput"/>
+      </view>
+      <view class="row">
+        <text class="label">出生头围(cm)：</text>
+        <input class="input" type="digit" placeholder="可选" value="{{form.birthHead}}" data-field="birthHead" bindinput="onFieldInput"/>
+      </view>
+      <view class="row">
+        <text class="label">备注：</text>
+        <textarea class="textarea" placeholder="过敏史 / 早产情况等" value="{{form.note}}" data-field="note" bindinput="onFieldInput"/>
+      </view>
+    </view>
+    <view class="actions">
+      <button class="primary" bindtap="onSave">保存</button>
+      <button class="ghost" bindtap="onBack">取消</button>
+    </view>
+  </view>
+</view>
