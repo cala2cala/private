@@ -90,9 +90,25 @@
 
 .latest-head {
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 15rpx;
+  margin-bottom: 23rpx;
+}
+
+.latest-meta {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.latest-age-tag {
+  font-size: 21rpx;
+  font-weight: 500;
+  color: #4b6456;
+  background: #d3e5c4;
+  padding: 4rpx 15rpx;
+  border-radius: 9999rpx;
+  line-height: 31rpx;
 }
 
 .latest-date {
@@ -105,51 +121,89 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  margin-bottom: 15rpx;
-}
-
-.metric-card {
-  position: relative;
-  width: calc(50% - 12rpx);
-  height: 192rpx;
-  background: #ffffff;
-  border-radius: 24rpx;
-  box-shadow: 0 8rpx 24rpx rgba(148, 175, 159, 0.08);
-  padding: 33rpx;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
   margin-bottom: 23rpx;
 }
 
-.metric-deco {
-  position: absolute;
-  right: -20rpx;
-  bottom: -20rpx;
-  width: 120rpx;
-  height: 120rpx;
-  opacity: 0.35;
+.metric-card {
+  width: calc(50% - 12rpx);
+  background: rgba(205, 233, 216, 0.18);
+  border-radius: 20rpx;
+  padding: 23rpx 27rpx 27rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 19rpx;
+  margin-bottom: 23rpx;
+}
+
+.metric-top {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.metric-icon-wrap {
+  width: 46rpx;
+  height: 46rpx;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.metric-icon {
+  width: 31rpx;
+  height: 31rpx;
 }
 
 .metric-label {
-  font-size: 21rpx;
-  font-weight: 600;
+  flex: 1;
+  font-size: 27rpx;
+  font-weight: 500;
   color: #424844;
-  letter-spacing: 1rpx;
-  line-height: 31rpx;
-  position: relative;
-  z-index: 1;
+  line-height: 38rpx;
+}
+
+.metric-badge {
+  font-size: 19rpx;
+  font-weight: 600;
+  letter-spacing: 0.5rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 9999rpx;
+  line-height: 27rpx;
+  flex-shrink: 0;
+}
+
+.metric-badge.percentile {
+  background: rgba(211, 229, 196, 0.75);
+  color: #4b6456;
+}
+
+.metric-badge.status {
+  background: #4b6456;
+  color: #ffffff;
+}
+
+.metric-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
 }
 
 .metric-value {
   font-size: 54rpx;
   font-weight: 600;
-  color: #4b6456;
+  color: #191c1b;
   letter-spacing: -2rpx;
-  line-height: 65rpx;
-  position: relative;
-  z-index: 1;
+  line-height: 62rpx;
+}
+
+.metric-unit {
+  font-size: 21rpx;
+  font-weight: 500;
+  color: #727974;
+  letter-spacing: 1rpx;
+  line-height: 31rpx;
 }
 
 .action-btn {
@@ -212,22 +266,36 @@
   box-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.05);
 }
 
-.std-toggle {
+.std-seg {
+  display: flex;
+  background: #f2f4f2;
+  border-radius: 12rpx;
+  padding: 4rpx;
+  flex-shrink: 0;
+}
+
+.std-seg-item {
   display: flex;
   align-items: center;
-  gap: 8rpx;
-}
-
-.std-text {
+  gap: 4rpx;
+  padding: 10rpx 19rpx;
+  border-radius: 10rpx;
   font-size: 21rpx;
   font-weight: 600;
-  color: #424844;
-  letter-spacing: 1rpx;
+  color: #727974;
+  letter-spacing: 0.5rpx;
+  line-height: 31rpx;
 }
 
-.std-icon {
+.std-seg-item.on {
+  background: #ffffff;
+  color: #4b6456;
+  box-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.05);
+}
+
+.std-check {
   width: 21rpx;
-  height: 26rpx;
+  height: 21rpx;
 }
 
 .chart-area {

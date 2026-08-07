@@ -9,7 +9,9 @@ Page({
     latest: null,
     bmi: null,
     metric: 'height',
-    standard: 'WHO标准',
+    standardKey: 'WHO',
+    recordAgeText: '',
+    metrics: [],
     insight: {
       tags: [
         { text: '身高均值上', type: 'primary' },
@@ -37,25 +39,72 @@ Page({
     const child = store.getCurrentChild()
     const latest = store.getLatestRecord()
     const state = store.getState()
+    const bmi = latest ? store.calcBmi(latest.height, latest.weight) : null
     this.setData({
       hasRecords: !!latest,
       child,
       ageText: child ? store.calcAgeText(child.birthday) : '',
       latest,
-      bmi: latest ? store.calcBmi(latest.height, latest.weight) : null,
-      standard: state.standard === 'CN' ? '中国标准' : 'WHO标准'
+      bmi,
+      recordAgeText:
+        latest && child ? store.calcAgeTextAt(child.birthday, latest.date) : '',
+      metrics: this.buildMetrics(latest, bmi),
+      standardKey: state.standard === 'CN' ? 'CN' : 'WHO'
     })
+  },
+
+  buildMetrics(latest, bmi) {
+    if (!latest) return []
+    const fmt = (n) => (Number(n) % 1 === 0 ? String(n) : Number(n).toFixed(1))
+    return [
+      {
+        key: 'height',
+        label: '身高',
+        value: fmt(latest.height),
+        unit: 'CM',
+        badge: 'P75',
+        badgeType: 'percentile',
+        icon: '/assets/icons/metric-height.svg'
+      },
+      {
+        key: 'weight',
+        label: '体重',
+        value: fmt(latest.weight),
+        unit: 'KG',
+        badge: 'P50',
+        badgeType: 'percentile',
+        icon: '/assets/icons/metric-weight.svg'
+      },
+      {
+        key: 'head',
+        label: '头围',
+        value: fmt(latest.head),
+        unit: 'CM',
+        badge: 'P60',
+        badgeType: 'percentile',
+        icon: '/assets/icons/metric-head.svg'
+      },
+      {
+        key: 'bmi',
+        label: 'BMI',
+        value: bmi != null ? fmt(bmi) : '--',
+        unit: '指数',
+        badge: '正常',
+        badgeType: 'status',
+        icon: '/assets/icons/metric-bmi.svg'
+      }
+    ]
   },
 
   onMetricTap(e) {
     this.setData({ metric: e.currentTarget.dataset.metric })
   },
 
-  onStandardTap() {
-    const state = store.getState()
-    const next = state.standard === 'WHO' ? 'CN' : 'WHO'
+  onStandardTap(e) {
+    const next = e.currentTarget.dataset.standard
+    if (!next || next === this.data.standardKey) return
     store.update({ standard: next })
-    this.setData({ standard: next === 'CN' ? '中国标准' : 'WHO标准' })
+    this.setData({ standardKey: next })
   },
 
   onAddRecord() {

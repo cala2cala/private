@@ -18,9 +18,13 @@
   </view>
 
   <view class="main">
-    <view class="add-btn" bindtap="onAddRecord">
+    <!-- <view class="add-btn" bindtap="onAddRecord">
       <image class="add-icon" src="/assets/icons/plus-white.svg" mode="aspectFit" />
       <text class="add-text">添加记录</text>
+    </view> -->
+    <view class="action-btn dark" bindtap="onAddRecord">
+      <image class="action-plus" src="/assets/icons/plus-small.svg" mode="aspectFit" />
+      <text class="action-text">新增体格记录</text>
     </view>
 
     <view class="timeline" wx:if="{{records.length}}">

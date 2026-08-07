@@ -198,3 +198,30 @@
   font-size: 27rpx;
   padding: 80rpx 0;
 }
+
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15rpx;
+  height: 77rpx;
+  border-radius: 9999rpx;
+  box-shadow: 0 8rpx 12rpx rgba(148, 175, 159, 0.08);
+}
+
+.action-btn.dark {
+  background: #4b6456;
+}
+
+.action-plus {
+  width: 20rpx;
+  height: 20rpx;
+}
+
+.action-text {
+  color: #ffffff;
+  font-size: 21rpx;
+  font-weight: 500;
+  letter-spacing: 1rpx;
+}

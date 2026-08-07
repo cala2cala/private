@@ -3,6 +3,7 @@ stitch生成了设计稿：https://stitch.withgoogle.com/projects/85990782729615
 https://stitch.withgoogle.com/projects/14432827864045117267
 https://www.figma.com/design/3CArkrgoYEfKPQEqBfOc7s/Untitled?node-id=0-1&p=f&t=hIFXi2UPR0JGFPKY-0
 
+
 # 提示词踩坑
 第一版直接上传prd，结果风格踩雷，页面参差不齐，出了好几版，取其精华，我组成了新的提示词，发过去效果OK。
 

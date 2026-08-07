@@ -7,10 +7,11 @@
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 16rpx 92rpx calc(16rpx + env(safe-area-inset-bottom));
+  padding: 12rpx 32rpx 0;
+  padding-bottom: calc(0rpx + env(safe-area-inset-bottom));
   background: #ffffff;
   border-radius: 24rpx 24rpx 0 0;
-  box-shadow: 0 -8rpx 12rpx rgba(148, 175, 159, 0.08);
+  box-shadow: 0 -4rpx 16rpx rgba(148, 175, 159, 0.06);
 }
 
 .tab-item {
@@ -25,29 +26,32 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 8rpx 16rpx;
+  padding: 8rpx 12rpx;
   border-radius: 16rpx;
-  min-width: 96rpx;
+  white-space: nowrap;
 }
 
 .tab-pill.on {
   background: #94af9f;
   border-radius: 9999rpx;
-  padding: 8rpx 31rpx;
+  padding: 6rpx 24rpx;
 }
 
 .tab-icon {
-  width: 32rpx;
+  width: 36rpx;
   height: 36rpx;
+  flex-shrink: 0;
 }
 
 .tab-text {
-  margin-top: 6rpx;
-  font-size: 21rpx;
+  margin-top: 4rpx;
+  font-size: 20rpx;
   font-weight: 600;
   letter-spacing: 1rpx;
   color: #424844;
-  line-height: 1.2;
+  line-height: 28rpx;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .tab-pill.on .tab-text {

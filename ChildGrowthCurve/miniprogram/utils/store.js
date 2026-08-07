@@ -92,20 +92,33 @@ function getLatestRecord() {
   return list[0] || null
 }
 
-function calcAgeText(birthday) {
-  if (!birthday) return ''
+function calcAgeMonths(birthday, atDate) {
+  if (!birthday) return 0
   const birth = new Date(birthday.replace(/-/g, '/'))
-  const now = new Date()
+  const ref = atDate
+    ? new Date(String(atDate).replace(/-/g, '/'))
+    : new Date()
   let months =
-    (now.getFullYear() - birth.getFullYear()) * 12 +
-    (now.getMonth() - birth.getMonth())
-  if (now.getDate() < birth.getDate()) months -= 1
-  if (months < 0) months = 0
+    (ref.getFullYear() - birth.getFullYear()) * 12 +
+    (ref.getMonth() - birth.getMonth())
+  if (ref.getDate() < birth.getDate()) months -= 1
+  return months < 0 ? 0 : months
+}
+
+function formatAgeMonths(months) {
   const years = Math.floor(months / 12)
   const rem = months % 12
   if (years <= 0) return `${months}个月`
   if (rem === 0) return `${years}岁`
   return `${years}岁${rem}个月`
+}
+
+function calcAgeText(birthday) {
+  return formatAgeMonths(calcAgeMonths(birthday))
+}
+
+function calcAgeTextAt(birthday, atDate) {
+  return formatAgeMonths(calcAgeMonths(birthday, atDate))
 }
 
 function calcBmi(height, weight) {
@@ -135,6 +148,7 @@ module.exports = {
   getRecords,
   getLatestRecord,
   calcAgeText,
+  calcAgeTextAt,
   calcBmi,
   setLoggedIn,
   clearRecordsForDemo,

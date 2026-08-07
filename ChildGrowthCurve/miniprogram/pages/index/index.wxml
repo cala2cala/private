@@ -21,28 +21,24 @@
       <view class="latest-section">
         <view class="latest-head">
           <text class="section-title">最新记录</text>
-          <text class="latest-date">{{latest.date}}</text>
+          <view class="latest-meta">
+            <text class="latest-age-tag">{{recordAgeText}}</text>
+            <text class="latest-date">{{latest.date}}</text>
+          </view>
         </view>
         <view class="metric-grid">
-          <view class="metric-card">
-            <image class="metric-deco" src="/assets/icons/deco-height.svg" mode="aspectFit" />
-            <text class="metric-label">身高 (CM)</text>
-            <text class="metric-value">{{latest.height}}</text>
-          </view>
-          <view class="metric-card">
-            <image class="metric-deco" src="/assets/icons/deco-weight.svg" mode="aspectFit" />
-            <text class="metric-label">体重 (KG)</text>
-            <text class="metric-value">{{latest.weight}}</text>
-          </view>
-          <view class="metric-card">
-            <image class="metric-deco" src="/assets/icons/deco-head.svg" mode="aspectFit" />
-            <text class="metric-label">头围 (CM)</text>
-            <text class="metric-value">{{latest.head}}</text>
-          </view>
-          <view class="metric-card">
-            <image class="metric-deco" src="/assets/icons/deco-bmi.svg" mode="aspectFit" />
-            <text class="metric-label">BMI</text>
-            <text class="metric-value">{{bmi}}</text>
+          <view class="metric-card" wx:for="{{metrics}}" wx:key="key">
+            <view class="metric-top">
+              <view class="metric-icon-wrap">
+                <image class="metric-icon" src="{{item.icon}}" mode="aspectFit" />
+              </view>
+              <text class="metric-label">{{item.label}}</text>
+              <text class="metric-badge {{item.badgeType}}">{{item.badge}}</text>
+            </view>
+            <view class="metric-value-row">
+              <text class="metric-value">{{item.value}}</text>
+              <text class="metric-unit">{{item.unit}}</text>
+            </view>
           </view>
         </view>
         <view class="action-btn dark" bindtap="onAddRecord">
@@ -72,9 +68,33 @@
               bindtap="onMetricTap"
             >头围</view>
           </view>
-          <view class="std-toggle" bindtap="onStandardTap">
-            <text class="std-text">{{standard}}</text>
-            <image class="std-icon" src="/assets/icons/chevron-down.svg" mode="aspectFit" />
+          <view class="std-seg">
+            <view
+              class="std-seg-item {{standardKey === 'WHO' ? 'on' : ''}}"
+              data-standard="WHO"
+              bindtap="onStandardTap"
+            >
+              <text>WHO</text>
+              <image
+                wx:if="{{standardKey === 'WHO'}}"
+                class="std-check"
+                src="/assets/icons/check.svg"
+                mode="aspectFit"
+              />
+            </view>
+            <view
+              class="std-seg-item {{standardKey === 'CN' ? 'on' : ''}}"
+              data-standard="CN"
+              bindtap="onStandardTap"
+            >
+              <text>CDC</text>
+              <image
+                wx:if="{{standardKey === 'CN'}}"
+                class="std-check"
+                src="/assets/icons/check.svg"
+                mode="aspectFit"
+              />
+            </view>
           </view>
         </view>
         <view class="chart-area">
