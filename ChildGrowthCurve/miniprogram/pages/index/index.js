@@ -1,8 +1,10 @@
 const app = getApp();
+const store = require('../../utils/store');
 
 Page({
   data: {
     statusBarHeight: 20,
+    isLoggedIn: false,
     hasRecords: false,
     child: null,
     ageText: '',
@@ -27,7 +29,7 @@ Page({
 
   onShow: function () {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 0 });
+      this.getTabBar().setData({ selected: 1 });
     }
     this.refresh();
   },
@@ -36,15 +38,24 @@ Page({
 
   refresh: function () {
     var self = this;
+    var state = store.getState();
+    var isLoggedIn = !!state.isLoggedIn;
+
     if (!app || !app.$child || !app.$record) {
-      self._legacyRefresh();
+      self._legacyRefresh(isLoggedIn);
+      return;
+    }
+
+    if (!isLoggedIn) {
+      self._child = null;
+      self.setData({ isLoggedIn: false, hasRecords: false, child: null });
       return;
     }
 
     var child = app.$child.getCurrent();
     if (!child) {
       self._child = null;
-      self.setData({ hasRecords: false, child: null });
+      self.setData({ isLoggedIn: true, hasRecords: false, child: null });
       return;
     }
 
@@ -61,6 +72,7 @@ Page({
     self._activeStandard = standardKey;
 
     self.setData({
+      isLoggedIn: true,
       hasRecords: !!latest,
       child: child,
       ageText: ageText,
@@ -73,11 +85,19 @@ Page({
     });
   },
 
-  _legacyRefresh: function () {
+  _legacyRefresh: function (isLoggedIn) {
     var store = require('../../utils/store');
+    var state = store.getState();
+    isLoggedIn = isLoggedIn !== undefined ? isLoggedIn : !!state.isLoggedIn;
+
+    if (!isLoggedIn) {
+      this._child = null;
+      this.setData({ isLoggedIn: false, hasRecords: false, child: null });
+      return;
+    }
+
     var child = store.getCurrentChild();
     var latest = store.getLatestRecord();
-    var state = store.getState();
     var standardKey = state.standard === 'CN' ? 'CN' : 'WHO';
     var bmi = latest ? store.calcBmi(latest.height, latest.weight) : null;
     var ageText = child ? store.calcAgeText(child.birthday) : '';
@@ -87,6 +107,7 @@ Page({
     this._child = child;
 
     this.setData({
+      isLoggedIn: true,
       hasRecords: !!latest,
       child: child,
       ageText: ageText,
@@ -159,5 +180,9 @@ Page({
       store2.restoreDemoData();
     }
     this.refresh();
+  },
+
+  onGoLogin: function () {
+    wx.switchTab({ url: '/pages/profile/profile' });
   }
 });

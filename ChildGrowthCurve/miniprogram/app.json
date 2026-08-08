@@ -1,8 +1,8 @@
 {
   "pages": [
+    "pages/profile/profile",
     "pages/index/index",
     "pages/records/records",
-    "pages/profile/profile",
     "pages/record-edit/record-edit",
     "pages/child-edit/child-edit",
     "pages/child-switch/child-switch",
@@ -23,16 +23,16 @@
     "borderStyle": "white",
     "list": [
       {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      },
+      {
         "pagePath": "pages/index/index",
-        "text": "Home"
+        "text": "首页"
       },
       {
         "pagePath": "pages/records/records",
-        "text": "Records"
-      },
-      {
-        "pagePath": "pages/profile/profile",
-        "text": "Profile"
+        "text": "记录"
       }
     ]
   },

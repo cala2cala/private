@@ -3,6 +3,63 @@
   min-height: 100vh;
 }
 
+/* ===== 未登录引导 ===== */
+.login-gate {
+  padding: 30rpx;
+}
+
+.login-gate-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 56rpx 46rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 8rpx 12rpx rgba(148, 175, 159, 0.08);
+}
+
+.lg-avatar {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 9999rpx;
+  background: #e6e9e7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28rpx;
+}
+
+.lg-user {
+  width: 46rpx;
+  height: 46rpx;
+}
+
+.lg-title {
+  font-size: 31rpx;
+  font-weight: 500;
+  color: #191c1b;
+  margin-bottom: 8rpx;
+}
+
+.lg-desc {
+  font-size: 26rpx;
+  color: #8b908b;
+  margin-bottom: 32rpx;
+}
+
+.lg-btn {
+  width: 100%;
+  height: 88rpx;
+  border-radius: 9999rpx;
+  background: #94af9f;
+  color: #2a4336;
+  font-size: 30rpx;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .header {
   background: #f8faf8;
 }

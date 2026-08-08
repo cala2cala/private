@@ -25,7 +25,8 @@ function getState() {
     records = records.concat(localRaw.listRecordsByChild(c.id));
   });
   return {
-    isLoggedIn: !!(user && user.id !== localRaw.LOCAL_USER_ID) || true,
+    user: user,
+    isLoggedIn: !!(user && user.isLoggedIn),
     currentChildId: settings ? settings.currentChildId : null,
     children: children,
     records: records,
@@ -91,6 +92,12 @@ function setLoggedIn(isLoggedIn) {
   return getState();
 }
 
+function login(_a) {
+  var a = _a || {};
+  localRaw.updateUser({ isLoggedIn: true, nickname: a.nickname || null, avatarUrl: a.avatarUrl || null });
+  return getState();
+}
+
 function clearRecordsForDemo() {
   var userId = localRaw.getCurrentUserId();
   var children = localRaw.listChildren(userId);
@@ -153,6 +160,7 @@ module.exports = {
   calcAgeTextAt: calcAgeTextAt,
   calcBmi: calcBmi,
   setLoggedIn: setLoggedIn,
+  login: login,
   clearRecordsForDemo: clearRecordsForDemo,
   restoreDemoData: restoreDemoData
 };

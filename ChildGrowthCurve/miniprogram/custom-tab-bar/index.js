@@ -3,6 +3,12 @@ Component({
     selected: 0,
     list: [
       {
+        pagePath: '/pages/profile/profile',
+        text: '我的',
+        icon: '/assets/tab/profile-inactive.svg',
+        activeIcon: '/assets/tab/profile-active.svg'
+      },
+      {
         pagePath: '/pages/index/index',
         text: '首页',
         icon: '/assets/tab/home-inactive.svg',
@@ -13,12 +19,6 @@ Component({
         text: '记录',
         icon: '/assets/tab/records-inactive.svg',
         activeIcon: '/assets/tab/records-active.svg'
-      },
-      {
-        pagePath: '/pages/profile/profile',
-        text: '我的',
-        icon: '/assets/tab/profile-inactive.svg',
-        activeIcon: '/assets/tab/profile-active.svg'
       }
     ]
   },

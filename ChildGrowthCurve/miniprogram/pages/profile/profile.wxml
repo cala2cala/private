@@ -6,11 +6,11 @@
         <view class="header-avatar">
           <image
             class="header-avatar-img"
-            src="{{child.avatar || '/assets/images/avatar-header.jpg'}}"
+            src="{{avatarUrl || '/assets/images/avatar-header.jpg'}}"
             mode="aspectFill"
           />
         </view>
-        <text class="brand-title">Growth Tracker</text>
+        <text class="brand-title">{{nickname || 'Growth Tracker'}}</text>
         <view class="bell-wrap">
           <image class="bell" src="/assets/icons/bell-header.svg" mode="aspectFit" />
         </view>
@@ -154,12 +154,23 @@
 
     <view class="main logout-main">
       <view class="login-card">
-        <view class="login-avatar">
-          <image class="login-user" src="/assets/icons/user-placeholder.svg" mode="aspectFit" />
-        </view>
-        <text class="login-title">未登录</text>
-        <text class="login-desc">登录后同步宝宝成长数据</text>
-        <view class="login-btn" bindtap="onLogin">立即登录/注册</view>
+        <button class="avatar-picker" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+          <image
+            class="login-avatar-img"
+            src="{{avatarUrl || '/assets/icons/user-placeholder.svg'}}"
+            mode="{{avatarUrl ? 'aspectFill' : 'aspectFit'}}"
+          />
+        </button>
+        <input
+          class="nickname-input"
+          type="nickname"
+          placeholder="请输入昵称"
+          value="{{nickname}}"
+          bindinput="onNicknameInput"
+          maxlength="20"
+        />
+        <text class="login-desc">点击头像和昵称完成注册</text>
+        <view class="login-btn {{hasLoginInfo ? 'btn-active' : ''}}" bindtap="onLogin">立即登录/注册</view>
       </view>
 
       <view class="baby-placeholder">

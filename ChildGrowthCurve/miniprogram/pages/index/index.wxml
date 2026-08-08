@@ -25,13 +25,25 @@
     </view>
   </view>
 
+  <!-- ===== 未登录引导 ===== -->
+  <view class="login-gate" wx:if="{{!isLoggedIn}}">
+    <view class="login-gate-card">
+      <view class="lg-avatar">
+        <image class="lg-user" src="/assets/icons/user-placeholder.svg" mode="aspectFit" />
+      </view>
+      <text class="lg-title">登录后可查看宝宝成长数据</text>
+      <text class="lg-desc">记录身高、体重、头围，追踪生长曲线</text>
+      <view class="lg-btn" bindtap="onGoLogin">去登录</view>
+    </view>
+  </view>
+
   <!-- ===== 健康告知（合规兜底） ===== -->
-  <view class="disclaimer">
+  <view class="disclaimer" wx:if="{{isLoggedIn}}">
     <text>本工具仅作为育儿参考，不能替代专业医疗诊断。</text>
   </view>
 
   <!-- ===== 空状态 ===== -->
-  <view class="empty-block" wx:if="{{!hasRecords}}">
+  <view class="empty-block" wx:if="{{isLoggedIn && !hasRecords}}">
     <view class="empty-icon-wrap">
       <image class="empty-icon" src="/assets/icons/baby.svg" mode="aspectFit" />
     </view>
@@ -41,7 +53,7 @@
   </view>
 
   <!-- ===== 内容区 ===== -->
-  <block wx:else>
+  <block wx:if="{{isLoggedIn && hasRecords}}">
     <!-- 指标卡片 4 屏 -->
     <view class="metric-cards">
       <view

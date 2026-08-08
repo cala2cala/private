@@ -25,6 +25,7 @@ function _ensureUserInit() {
       unionid: null,
       nickname: null,
       avatarUrl: null,
+      isLoggedIn: false,
       language: 'zh-CN',
       theme: 'system',
       createdAt: _now(),

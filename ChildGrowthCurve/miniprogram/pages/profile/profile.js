@@ -4,8 +4,11 @@ const store = require('../../utils/store');
 Page({
   data: {
     statusBarHeight: 20,
-    isLoggedIn: true,
-    child: null
+    isLoggedIn: false,
+    child: null,
+    avatarUrl: '',
+    nickname: '',
+    hasLoginInfo: false
   },
 
   onLoad() {
@@ -15,7 +18,7 @@ Page({
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 2 });
+      this.getTabBar().setData({ selected: 0 });
     }
     this.refresh();
   },
@@ -30,14 +33,35 @@ Page({
     }
     this.setData({
       isLoggedIn: !!state.isLoggedIn,
-      child: child
+      child: child,
+      avatarUrl: (state.user && state.user.avatarUrl) || '',
+      nickname: (state.user && state.user.nickname) || ''
     });
   },
 
+  onChooseAvatar(e) {
+    const { avatarUrl } = e.detail;
+    this.setData({ avatarUrl, hasLoginInfo: true });
+  },
+
+  onNicknameInput(e) {
+    var val = e.detail.value;
+    this.setData({ nickname: val, hasLoginInfo: !!val || !!this.data.avatarUrl });
+  },
+
   onLogin() {
-    store.setLoggedIn(true);
+    var self = this;
+    var avatarUrl = this.data.avatarUrl;
+    var nickname = this.data.nickname;
+
+    if (!avatarUrl && !nickname) {
+      wx.showToast({ title: '请先选择头像和昵称', icon: 'none' });
+      return;
+    }
+
+    store.login({ avatarUrl, nickname });
     this.refresh();
-    wx.showToast({ title: '已登录（本地演示）', icon: 'none' });
+    wx.showToast({ title: '登录成功', icon: 'success' });
   },
 
   onLogout() {

@@ -20,7 +20,19 @@
     </view>
   </view>
 
-  <view class="main">
+  <!-- ===== 未登录引导 ===== -->
+  <view class="login-gate" wx:if="{{!isLoggedIn}}">
+    <view class="login-gate-card">
+      <view class="lg-avatar">
+        <image class="lg-user" src="/assets/icons/user-placeholder.svg" mode="aspectFit" />
+      </view>
+      <text class="lg-title">登录后查看记录</text>
+      <text class="lg-desc">登录后可查看和管理宝宝的生长记录</text>
+      <view class="lg-btn" bindtap="onGoLogin">去登录</view>
+    </view>
+  </view>
+
+  <view class="main" wx:else>
     <!-- <view class="add-btn" bindtap="onAddRecord">
       <image class="add-icon" src="/assets/icons/plus-white.svg" mode="aspectFit" />
       <text class="add-text">添加记录</text>

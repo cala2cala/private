@@ -4,6 +4,7 @@ const store = require('../../utils/store');
 Page({
   data: {
     statusBarHeight: 20,
+    isLoggedIn: false,
     child: null,
     records: []
   },
@@ -15,12 +16,20 @@ Page({
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 1 });
+      this.getTabBar().setData({ selected: 2 });
     }
     this.refresh();
   },
 
   refresh() {
+    var state = store.getState();
+    var isLoggedIn = !!state.isLoggedIn;
+
+    if (!isLoggedIn) {
+      this.setData({ isLoggedIn: false, child: null, records: [] });
+      return;
+    }
+
     var child, records;
     if (app && app.$child && app.$record) {
       child = app.$child.getCurrent();
@@ -29,7 +38,11 @@ Page({
       child = store.getCurrentChild();
       records = store.getRecords();
     }
-    this.setData({ child: child, records: records });
+    this.setData({ isLoggedIn: true, child: child, records: records });
+  },
+
+  onGoLogin() {
+    wx.switchTab({ url: '/pages/profile/profile' });
   },
 
   onAddRecord() {
