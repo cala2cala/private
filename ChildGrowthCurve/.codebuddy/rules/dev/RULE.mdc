@@ -1,0 +1,12 @@
+---
+description: 开发规则，详细内容请查阅 docs/ai-context/10-开发规则.md
+alwaysApply: true
+---
+
+本项目开发规则请查阅 `docs/ai-context/10-开发规则.md`。
+
+在编写任何代码前，请务必先读取该文件中的规则约束，包括但不限于：
+- 禁止操作清单
+- 编码规范
+- AI 协作规则
+- 路由表
