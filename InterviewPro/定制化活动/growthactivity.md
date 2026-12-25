@@ -845,7 +845,7 @@ growthactivity (Monorepo)
 
 ---
 
-# shared 包所有 UI 组件完整列表
+# shared 包所有 UI 组件完整列表32个
 
 ## 一、弹窗/浮层类组件（7 个）
 
@@ -996,3 +996,4 @@ growthactivity (Monorepo)
 ```
 
 这就是 shared 包里所有的 UI 组件！
+

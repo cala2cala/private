@@ -1,0 +1,172 @@
+我查 sem 项目里的性能打点代码,给你完整梳理。
+我再看客户端 RUM(eaglet)和服务端 Cat 埋点,把三层性能指标补齐。
+已收集齐 sem 的性能指标体系。它分**三层**,和你之前 semssr 的那套(RUM + 时间戳)是同一思路,但更完整、更贴近生产。
+
+---
+
+## sem 性能指标全景:三层体系
+
+| 层 | 体系 | 观测对象 | 指标 |
+|---|---|---|---|
+| 1. 服务端链路监控 | **Cat**(`cat-client`) | v1 渲染链路 | transaction 耗时、事件成功/失败 |
+| 2. 服务端聚合指标 | **Prometheus Summary**(`prom-client`) | v2 渲染链路 | render_time / request_time / render_size |
+| 3. 端到端打点 | **Eaglet**(`@xhs/sem-eaglet`) | 页面加载 | `page_loading_start` / `page_loading_success` + 模板/实验维度 |
+| 附:浏览器时间戳 | index.ejs 内联 | 首屏各阶段 | `apmStepInit/DomStart/DomEnd/Loaded` |
+
+---
+
+## 第一层:Cat —— v1 服务端渲染链路监控
+
+### 1. 初始化(`beforeRender.js:9-11`)
+
+```9:11:sem/src/orbit/beforeRender.js
+Cat.init({
+  appName: process.env.XHS_SERVICE || 'fesem-frontend-default',
+})
+```
+`Cat` 挂到 `ctx.request.Cat`,供业务 prefetch 使用(`beforeRender.js:32`)。
+
+### 2. 事件打点(`beforeRender.js:68` / `Layout.ts:40`)
+
+```68:68:sem/src/orbit/beforeRender.js
+Cat?.logEvent('url', 'requestUrl', valid ? SUCCESS : FAIL)
+```
+```40:40:sem/src/containers/Layout.ts
+Cat?.logEvent('url', 'spider', !spiderFlag ? SUCCESS : FAIL)
+```
+记录 URL 合法性、是否爬虫、v2 命中与否(`beforeRender.js:124`)。
+
+### 3. Transaction:prefetch 耗时(`Layout.ts:215-245`)
+
+```215:245:sem/src/containers/Layout.ts
+const t = Cat?.newTransaction('template', 'templateBaseline')
+try {
+  data = await prefetch(...)              // 所有下游接口 + Redis
+  store.commit('initGlobal', data)
+  t?.setStatus(Cat.STATUS.SUCCESS)
+} catch (e) {
+  t?.setStatus(Cat.STATUS.FAIL)
+  ...
+}
+t?.addData(JSON.stringify({ channel, url }))  // 附加维度
+t?.complete()                                  // 结束并上报耗时
+```
+
+**这是 sem 最核心的服务端性能指标**:`templateBaseline` 这个 transaction 的耗时 = 整个 prefetch 数据预取阶段(归并了 groupInfo/noteList/dish/版本等所有下游调用)。失败时带异常状态和 channel/url 维度。
+
+---
+
+## 第二层:Prometheus Summary —— v2 服务端渲染指标
+
+### `statistic.js:28-46` 定义三个指标
+
+```29:40:sem/src/orbit/statistic.js
+const renderTimeSummary = createSummary({
+  name: 'nodejs_api_calls_v2_render_time',
+  help: 'ms to handle a request render',
+})
+const requestTimeSummary = createSummary({ name: 'nodejs_api_calls_v2_request_time', ... })
+const renderSizeSummary = createSummary({ name: 'nodejs_api_calls_v2_render_size', ... })
+```
+
+- `render_time`:v2 渲染耗时
+- `request_time`:请求总耗时
+- `render_size`:**返回 HTML 体积**(这正是你前面关心的「HTML 体积」——它有专门的监控指标!)
+
+### 指标分位数与标签(`statistic.js:15-26`)
+
+```15:26:sem/src/orbit/statistic.js
+percentiles = [0.5, 0.8, 0.9, 0.95, 0.99]   // P50/P80/P90/P95/P99
+labelNames = Object.keys(getMonitoryData())   // routerPath/success/status/code/errorType/method/artifactName/artifactVersion
+maxAgeSeconds: 60, ageBuckets: 5
+```
+
+**按渠道/状态/版本分维度**:`getMonitoryData()` 提供 `routerPath/success/status/code/method/artifactName/artifactVersion` 等标签,可以拆维度看某个模板版本、某个状态码的 P95 渲染耗时。
+
+### 上报点(`v2.js:23-50`)
+
+v2 SSR 拿到 `renderPostHandle` 返回的 `staticInfo` 后:
+
+```25:50:sem/src/orbit/v2.js
+const { renderTime = -1, size = 0, requestTime = -1 } = staticInfo
+monitor.renderTimeSummary?.observe(getMonitoryData({...}), renderTime)
+monitor.renderSizeSummary?.observe(getMonitoryData({...}), size)
+monitor.requestTimeSummary?.observe(getMonitoryData({...}), requestTime)
+```
+
+> 注意:这套指标**只覆盖 v2 链路**(实验分流命中的那部分流量),v1 走 Cat。
+
+---
+
+## 第三层:Eaglet —— 端到端页面加载打点
+
+### 服务端打点(`newEaglet.js` + `beforeRender.js`)
+
+- **page_loading_start**(`beforeRender.js:85-93`):请求刚进来时打,注释写「首次访问30ms,二次3ms」
+- **page_loading_success**(`beforeRender.js:109-119` / `handleResponse.js:96-105`):v2 成功或 v1 成功返回时打
+
+携带的维度很丰富(`newEaglet.js:38-89`):
+- app:平台/版本/artifactName
+- page:instanceId = groupid,模板名
+- user:实验名 `semNewBase` base64 编码进 `expV4`
+- browser:route、UA、trackId(cookie)
+- event:eventId(uuid)、`dvceMicroTs`(事件时间戳)
+
+**用 start 和 success 两个点的时间差,就能算出端到端「页面加载成功耗时」**,并按模板/渠道/实验分组。
+
+### 客户端 RUM(`loadEaglet.ts:10-18`)
+
+```10:18:sem/src/controller/loadEaglet.ts
+window.addEventListener('load', () => {
+  if ((process.env.NODE_SCIPRT !== 'script' && hostname === 'www.xiaohongshu.com')
+    || search.indexOf('eaglet_debug') > -1) {
+    loadScript('//fe-static.xhscdn.com/formula-static/@xhs/sem-eaglet@1.15.3/dist/js/main.js', { async: 'async' })
+  }
+})
+```
+
+`load` 事件后**异步**加载 eaglet SDK(1.15.3),由 SDK 负责采集浏览器侧真实用户性能(FCP/LCP/秒开率等)——注释解释了为什么后置:pb 默认加载会滞后 load 事件。
+
+---
+
+## 附加:浏览器时间戳(`index.ejs`)
+
+```24:24:sem/src/index.ejs
+window.apmStepInit = (new Date()).getTime();
+```
+```36:43:sem/src/index.ejs
+window.apmStepDomStart = (new Date()).getTime()
+...
+window.apmStepDomEnd = (new Date()).getTime()
+window.addEventListener('load', () => { window.apmStepLoaded = ... })
+```
+
+4 个阶段:
+- `apmStepInit`:HTML 头部开始解析
+- `apmStepDomStart`:body 开始
+- `apmStepDomEnd`:`#app` 之后
+- `apmStepLoaded`:window.load
+
+配合 eaglet 上报,可以算出「服务端返回→DOM 就位→资源加载完成」各段时间。
+
+---
+
+## 和你的 semssr 对比
+
+| 指标 | sem | semssr |
+|---|---|---|
+| 服务端渲染耗时 | Cat transaction(prefetch)+ Prometheus(v2 render/request) | `X-Render-Time` 响应头 |
+| HTML 体积 | `nodejs_api_calls_v2_render_size` ⭐ | 无 |
+| 页面加载打点 | eaglet `page_loading_start/success` | 无 |
+| 浏览器 RUM | eaglet SDK(load 后异步加载) | `web-vitals`(FCP/LCP/FID/INP/CLS) |
+| 首屏时间戳 | `apmStepInit/DomStart/DomEnd/Loaded` | `window.__APM__.DomStart/DomEnd/Loaded` |
+
+**sem 多做且值得你借鉴的**:
+1. **HTML 体积有专门的监控指标**(`render_size`)——你前面一直在讨论 HTML 体积,生产上就是靠这个指标看效果的
+2. **分位数 P50~P99 + 多维标签**——不是只看平均值,能按渠道/模板/版本拆
+3. **端到端的 start/success 两点打点**——能算完整链路耗时,而不仅是服务端渲染
+4. **RUM 后置到 load 事件后加载**——避免 SDK 自身拖慢首屏
+
+---
+
+**一句话**:sem 的性能指标是「Cat(v1 链路) + Prometheus Summary(v2 的 render/request/size,P50~P99 分维度) + Eaglet(端到端 start/success + 浏览器 RUM) + apmStep 时间戳」四层体系;其中 `nodejs_api_calls_v2_render_size` 专门监控 HTML 体积,正是你前面优化方案的度量依据。
