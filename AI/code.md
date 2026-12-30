@@ -19,3 +19,7 @@ Reset at 2026/09/01 08:00
 
 # opencode
 免费，去试试
+
+# codex
+
+# qoder
